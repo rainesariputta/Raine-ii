@@ -1,0 +1,42 @@
+@import 'tailwindcss';
+
+@source '../views';
+@source '../js';
+
+@theme {
+    --font-mincho: "Shippori Mincho", "Noto Serif JP", "Yu Mincho", serif;
+}
+
+/* Zipper page transition */
+.zipper { position: fixed; inset: 0; z-index: 50; visibility: hidden; pointer-events: none; }
+.zip-half {
+    position: absolute; top: 0; bottom: 0; width: 50%;
+    background-color: #7f1d1d;
+    transition: transform .6s cubic-bezier(.7, 0, .3, 1);
+}
+/* fabric seam stitches + zipper teeth */
+.zip-half::before, .zip-half::after { content: ""; position: absolute; top: 0; bottom: 0; }
+.zip-half::before { width: 14px; background: repeating-linear-gradient(#e5e5e5 0 8px, #171717 8px 16px); }
+.zip-half::after { border-left: 3px dashed #fecaca; }
+.zip-left { left: 0; transform: translateX(-101%); }
+.zip-right { right: 0; transform: translateX(101%); }
+.zip-left::before { right: 0; }
+.zip-right::before { left: 0; background-position: 0 8px; }
+.zip-left::after { right: 30px; }
+.zip-right::after { left: 30px; }
+.zip-pull {
+    position: absolute; left: 50%; top: 0; font-size: 3.5rem; line-height: 1;
+    transform: translate(-50%, -120%);
+    transition: top .5s ease-in-out, transform .5s ease-in-out;
+}
+
+.zipped .zipper, .zipper.is-closed { visibility: visible; pointer-events: auto; }
+.zipped .zip-half, .is-closed .zip-half { transform: translateX(0); }
+.zipped .zip-pull, .is-closed .zip-pull { top: 100%; transform: translate(-50%, -120%) rotate(360deg); }
+
+/* opening: the pull slides up first, then the fabric parts */
+.zipper.is-opening { visibility: visible; }
+.is-opening .zip-half { transition-delay: .4s; }
+.is-opening .zip-pull { top: 0; }
+
+@media (prefers-reduced-motion: reduce) { .zipper { display: none; } }
